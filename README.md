@@ -1,5 +1,12 @@
 # Planar distinct distances in structured point sets
 
+**结构化平面点集的不同距离数**。给定平面上的 $N$ 个点，它们之间一共有多少种不同的正距离？本项目研究格点、保留等长关系的变形，以及部分点落在圆上等特殊情形。
+
+**关键词**　Erdős 不同距离问题、仿射方格、弦长、等长刚性、Lean 4。
+
+**验证范围**　草稿提出了稠密仿射方格的距离下界等结果。Lean 已检验薄条带等长计数、反演距离比、半径清单的因数界，以及给定重合上界后的单圆计数定理。完整 Erdős 猜想仍开放。
+
+[中文成果与证明说明](docs/RESULTS.zh-CN.md) · [单圆定理的 Lean 源码](CircleDistanceBounds.lean) · [逐公式验证索引](docs/COVERAGE.md) · [数学课题目录](https://github.com/yoaxi001-math/math-projects)
 This repository accompanies research notes on special cases of the Erdős planar distinct distances problem. For a finite point set, the distance count uses positive distances. Squaring preserves equality and positivity, so the Lean proofs usually work with squared distances.
 
 The formal development currently covers selected results. The [coverage index](docs/COVERAGE.md) links each numbered display to the [full mathematical draft](docs/manuscript.tex). Unnumbered arguments in the draft also need individual review.
@@ -31,4 +38,5 @@ lake build
 ```
 
 The toolchain and mathlib release are both pinned to 4.19.0. Each module can also be checked directly with `lake env lean -DwarningAsError=true FILE.lean`. The named declarations can be inspected with Lean's `#print` and `#print axioms`. The manuscript discusses the full conjecture as motivation. Its remaining written arguments have a different verification status from the declarations listed above.
+
 
