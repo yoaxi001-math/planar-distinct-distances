@@ -188,7 +188,142 @@ theorem projection_energy (P : Finset Point) :
   simp only [Finset.mem_filter, label, projection_collision]
 
 #print axioms projection_energy
+/-- Unoriented slope, with none for the vertical direction. -/
+noncomputable def slope (x y : ℝ) : Option ℝ := if x = 0 then none else some (y/x)
+
+noncomputable def perpendicularSlope : Option ℝ → Option ℝ
+  | none => some 0
+  | some m => if m = 0 then none else some (-1/m)
+
+theorem perpendicular_slope_iff (a b x y : ℝ) (hab : a ≠ 0 ∨ b ≠ 0)
+    (hxy : x ≠ 0 ∨ y ≠ 0) :
+    slope x y = perpendicularSlope (slope a b) ↔ x*a+y*b = 0 := by
+  by_cases ha : a = 0
+  · subst a
+    simp only [ne_eq, not_true_eq_false, false_or] at hab
+    by_cases hx : x = 0
+    · subst x
+      simp_all [slope, perpendicularSlope]
+    · simp [slope, perpendicularSlope, hx, hab]
+  · by_cases hb : b = 0
+    · subst b
+      by_cases hx : x = 0 <;> simp [slope, perpendicularSlope, ha, hx]
+    · by_cases hx : x = 0
+      · subst x
+        simp_all [slope, perpendicularSlope]
+      · simp [slope, perpendicularSlope, ha, hb, hx]
+        constructor <;> intro h
+        · field_simp [ha,hb,hx] at h
+          nlinarith
+        · field_simp [ha,hb,hx]
+          nlinarith
+
+noncomputable def segmentSlope (p : Point × Point) :=
+  slope (p.2.1-p.1.1) (p.2.2-p.1.2)
+
+noncomputable def directionCount (P : Finset Point) (d : Option ℝ) :=
+  (P.offDiag.filter (fun p => segmentSlope p = d)).card
+
+private theorem displacement_nonzero {P : Finset Point} {p : Point × Point}
+    (hp : p ∈ P.offDiag) : p.2.1-p.1.1 ≠ 0 ∨ p.2.2-p.1.2 ≠ 0 := by
+  by_contra! h
+  exact (Finset.mem_offDiag.mp hp).2.2
+    (Prod.ext (sub_eq_zero.mp h.1).symm (sub_eq_zero.mp h.2).symm)
+
+/-- The exact direction-grouped identity of manuscript (71). -/
+theorem projection_energy_by_direction (P : Finset Point) :
+    let label (p : Point × Point) (x : Point) := sqDist x p.1 - sqDist x p.2
+    (∑ p ∈ P.offDiag, ∑ z ∈ P.image (label p),
+      (P.filter (fun x => label p x = z)).card^2) =
+    P.card^2*(P.card-1) + ∑ d ∈ P.offDiag.image segmentSlope,
+      directionCount P d * directionCount P (perpendicularSlope d) := by
+  classical
+  intro label
+  rw [projection_energy]
+  congr 1
+  have fiber (p) (hp : p ∈ P.offDiag) :
+      (P.offDiag.filter (fun t => (t.1.1-t.2.1)*(p.2.1-p.1.1)+
+        (t.1.2-t.2.2)*(p.2.2-p.1.2) = 0)).card =
+        directionCount P (perpendicularSlope (segmentSlope p)) := by
+    unfold directionCount
+    congr 1
+    apply Finset.filter_congr
+    intro t ht
+    rw [segmentSlope, segmentSlope, perpendicular_slope_iff _ _ _ _
+      (displacement_nonzero hp) (displacement_nonzero ht)]
+    constructor <;> intro h <;> linarith
+  rw [Finset.sum_congr rfl fiber]
+  symm
+  simpa only [directionCount, Finset.sum_const, smul_eq_mul] using
+    Finset.sum_fiberwise_of_maps_to' (fun p hp => Finset.mem_image_of_mem segmentSlope hp)
+      (fun d => directionCount P (perpendicularSlope d))
+
+#print axioms projection_energy_by_direction
+def quarterTurn (c : ℝ) (p : Point) : Point := (c-p.2,p.1)
+
+private theorem quarterTurn_slope (c : ℝ) (p : Point × Point) (h : p.1 ≠ p.2) :
+    segmentSlope (quarterTurn c p.1,quarterTurn c p.2) =
+    perpendicularSlope (segmentSlope p) := by
+  have nz : p.2.1-p.1.1 ≠ 0 ∨ p.2.2-p.1.2 ≠ 0 := by
+    by_contra! e
+    exact h (Prod.ext (sub_eq_zero.mp e.1).symm (sub_eq_zero.mp e.2).symm)
+  unfold segmentSlope
+  apply (perpendicular_slope_iff _ _ _ _ nz ?_).2
+  · simp [quarterTurn]
+    ring
+  · change (c-p.2.2)-(c-p.1.2) ≠ 0 ∨ p.2.1-p.1.1 ≠ 0
+    rcases nz with h|h
+    · exact Or.inr h
+    · exact Or.inl (by intro e; apply h; linarith)
+
+theorem perpendicularSlope_involutive (d : Option ℝ) :
+    perpendicularSlope (perpendicularSlope d) = d := by
+  cases d with
+  | none => simp [perpendicularSlope]
+  | some m => by_cases h : m = 0 <;> simp [perpendicularSlope,h]
+
+/-- Direction multiplicities agree under a quarter turn on any finite
+point set closed under that turn. -/
+theorem quarterTurn_direction_count (P : Finset Point) (c : ℝ)
+    (closed : ∀ p ∈ P, quarterTurn c p ∈ P) (d : Option ℝ) :
+    directionCount P d = directionCount P (perpendicularSlope d) := by
+  classical
+  have inj : Function.Injective (quarterTurn c) := by
+    intro x y e
+    have a := congrArg Prod.fst e
+    have b := congrArg Prod.snd e
+    apply Prod.ext b
+    change c-x.2 = c-y.2 at a
+    linarith
+  have le (v : Option ℝ) : directionCount P v ≤ directionCount P (perpendicularSlope v) := by
+    apply Finset.card_le_card_of_injOn (fun p => (quarterTurn c p.1, quarterTurn c p.2))
+    · intro p hp
+      obtain ⟨hm, hd⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hx,hy,hn⟩ := Finset.mem_offDiag.mp hm
+      exact Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr ⟨closed _ hx, closed _ hy,
+        fun e => hn (inj e)⟩, (quarterTurn_slope c p hn).trans (congrArg perpendicularSlope hd)⟩
+    · intro x _ y _ e
+      exact Prod.ext (inj (congrArg Prod.fst e)) (inj (congrArg Prod.snd e))
+  exact le_antisymm (le d) (by simpa only [perpendicularSlope_involutive] using le (perpendicularSlope d))
+
+/-- Grid coordinates are 0 through n inclusive. -/
+theorem grid_direction_count (n : ℕ) (d : Option ℝ) :
+    let axis := (Finset.range (n+1)).image (fun i : ℕ => (i : ℝ))
+    directionCount (axis ×ˢ axis) d = directionCount (axis ×ˢ axis) (perpendicularSlope d) := by
+  classical
+  intro axis
+  apply quarterTurn_direction_count _ n
+  intro p hp
+  obtain ⟨hx,hy⟩ := Finset.mem_product.mp hp
+  obtain ⟨i,hi,he⟩ := Finset.mem_image.mp hy
+  have bound : i ≤ n := by simpa [Nat.lt_succ_iff] using Finset.mem_range.mp hi
+  exact Finset.mem_product.mpr ⟨Finset.mem_image.mpr ⟨n-i, Finset.mem_range.mpr (by omega),
+    by change ((n-i : ℕ) : ℝ) = n-p.2; rw [Nat.cast_sub bound,he]⟩,hx⟩
+
+#print axioms grid_direction_count
 end PlanarIdentities
+
+
 
 
 

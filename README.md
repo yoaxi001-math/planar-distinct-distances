@@ -43,3 +43,5 @@ The toolchain and mathlib release are both pinned to 4.19.0. Each module can als
 For (84), Lean also proves that each cross-variable cancellation forces related pins and that homogeneous monomial data determine a nonzero pair up to simultaneous negation. 公式（84）的跨变量抵消与齐次解的共同符号歧义已通过 Lean 检查。
 
 For (71), PlanarIdentities.projection_energy proves the exact collision count as a diagonal term plus ordered perpendicular segment pairs for every finite planar set. 方格上的渐近估计仍待验证。
+
+Equation (71) now includes the exact direction-grouped identity, the square grid’s quarter-turn symmetry, and an explicit reciprocal-square sieve bound. 公式（71）的方向分组等式、方格垂直方向的计数对称性及筛法中的倒数平方和上界均已验证。

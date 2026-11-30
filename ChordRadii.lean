@@ -46,4 +46,35 @@ theorem common_radii (a b : ℕ) (h : b < a) (T U : Finset ℕ) :
   exact (Fintype.card_le_of_injective (fun n : S => (⟨delta n, mem n⟩ : (a^2-b^2).divisors))
     (fun _ _ e => inj (congrArg Subtype.val e))) |> (by simpa [S] using ·)
 
+/-- Numerical input for the dyadic primitive-direction sieve in (71).
+The finite sum starts at denominator 2. -/
+theorem reciprocal_square_sieve (n : ℕ) :
+    (∑ i ∈ Finset.range n, (1 : ℝ)/((i : ℝ)+2)^2) ≤ 25/36 := by
+  have tail (m : ℕ) : (∑ i ∈ Finset.range (m+2), (1 : ℝ)/((i : ℝ)+2)^2)
+      ≤ 25/36 - 1/((m : ℝ)+3) := by
+    induction m with
+    | zero => norm_num [Finset.sum_range_succ]
+    | succ m ih =>
+      rw [show m+1+2 = (m+2)+1 by omega, Finset.sum_range_succ]
+      push_cast
+      have step : (1 : ℝ)/((m : ℝ)+2+2)^2 ≤
+          1/((m : ℝ)+3) - 1/((m : ℝ)+1+3) := by
+        have h : (0 : ℝ) < (m : ℝ)+3 := by positivity
+        have j : (0 : ℝ) < (m : ℝ)+4 := by positivity
+        have e : (1 : ℝ)/((m : ℝ)+3) - 1/((m : ℝ)+4) =
+            1/(((m : ℝ)+3)*((m : ℝ)+4)) := by field_simp; ring
+        rw [show (m : ℝ)+1+3 = m+4 by ring, show (m : ℝ)+2+2 = m+4 by ring, e]
+        apply one_div_le_one_div_of_le (mul_pos h j)
+        nlinarith
+      linarith
+  rcases n with _|n
+  · norm_num
+  rcases n with _|m
+  · norm_num [Finset.sum_range_succ]
+  exact (tail m).trans (sub_le_self _ (by positivity))
+
+#print axioms reciprocal_square_sieve
 end ChordRadii
+
+
+
