@@ -147,6 +147,49 @@ theorem projected_energy (A : Finset ℝ) (height : ℝ → ℝ) (d ρ : ℝ) (h
       simp [lift,project, ← (get h1).2, ← (get h2).2, ← (get h3).2, ← (get h4).2]
     intro x hx y hy e
     exact (inv x (Finset.mem_filter.mp hx).1).symm.trans ((congrArg lift e).trans (inv y (Finset.mem_filter.mp hy).1))
+/-- Collision energy as a diagonal term plus the ordered perpendicular
+segment count. This is the ungrouped exact identity underlying (71). -/
+theorem projection_energy (P : Finset Point) :
+    let label (p : Point × Point) (x : Point) := sqDist x p.1 - sqDist x p.2
+    (∑ p ∈ P.offDiag, ∑ z ∈ P.image (label p),
+      (P.filter (fun x => label p x = z)).card^2) =
+    P.card^2 * (P.card-1) + ∑ p ∈ P.offDiag, (P.offDiag.filter (fun t =>
+      (t.1.1-t.2.1)*(p.2.1-p.1.1)+(t.1.2-t.2.2)*(p.2.2-p.1.2) = 0)).card := by
+  classical
+  intro label
+  have single (p : Point × Point) :
+      (∑ z ∈ P.image (label p), (P.filter (fun x => label p x = z)).card^2) =
+      P.card + (P.offDiag.filter (fun t => label p t.1 = label p t.2)).card := by
+    let C := (P ×ˢ P).filter (fun t => label p t.1 = label p t.2)
+    have fiber (z : ℝ) : C.filter (fun t => label p t.1 = z) =
+        (P.filter (fun x => label p x = z)) ×ˢ (P.filter (fun x => label p x = z)) := by
+      ext t
+      simp only [C, Finset.mem_product, Finset.mem_filter]
+      aesop
+    have energy := Finset.card_eq_sum_card_fiberwise (s := C) (t := P.image (label p))
+      (f := fun t => label p t.1) (fun t ht => Finset.mem_image_of_mem _ (Finset.mem_product.mp (Finset.mem_filter.mp ht).1).1)
+    simp_rw [fiber,Finset.card_product, ← sq] at energy
+    rw [← energy]
+    have split : C = P.diag ∪ (P.offDiag.filter (fun t => label p t.1 = label p t.2)) := by
+      ext t
+      simp only [C, Finset.mem_filter, Finset.mem_product, Finset.mem_union, Finset.mem_diag, Finset.mem_offDiag]
+      by_cases h : t.1 = t.2 <;> simp_all
+    rw [split, Finset.card_union_of_disjoint ((Finset.disjoint_diag_offDiag P).mono_right (Finset.filter_subset _ _)), Finset.diag_card]
+  simp_rw [single, Finset.sum_add_distrib]
+  simp only [Finset.sum_const, smul_eq_mul, Finset.offDiag_card]
+  have h : (P.card*P.card-P.card)*P.card = P.card^2*(P.card-1) := by
+    rw [Nat.mul_sub_one, Nat.sub_mul, sq]
+  rw [h]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro p _
+  congr 1
+  ext t
+  simp only [Finset.mem_filter, label, projection_collision]
+
+#print axioms projection_energy
 end PlanarIdentities
+
+
 
 
