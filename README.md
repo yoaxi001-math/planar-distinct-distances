@@ -40,3 +40,4 @@ lake build
 The toolchain and mathlib release are both pinned to 4.19.0. Each module can also be checked directly with `lake env lean -DwarningAsError=true FILE.lean`. The named declarations can be inspected with Lean's `#print` and `#print axioms`. The manuscript discusses the full conjecture as motivation. Its remaining written arguments have a different verification status from the declarations listed above.
 
 
+For (84), Lean also proves that each cross-variable cancellation forces related pins and that homogeneous monomial data determine a nonzero pair up to simultaneous negation. 公式（84）的跨变量抵消与齐次解的共同符号歧义已通过 Lean 检查。

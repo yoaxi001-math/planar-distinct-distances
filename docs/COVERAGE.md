@@ -270,7 +270,8 @@ Each entry refers to the numbered display and its surrounding mathematical claim
 
 [Manuscript section](manuscript.tex#L5770)
 
-- [(84)](manuscript.tex#L5780) Conditional counting and representative selection proved. The arithmetic overlap estimate and change of coordinates are outstanding. [orbit_distance_alternative](../CircleDistanceBounds.lean).
+- [(84)](manuscript.tex#L5780) Conditional counting and representative selection proved. The four cross-variable cancellations imply orbit equivalence (related_of_cross_cancellation). Homogeneous monomial data determine both variables up to a common sign (homogeneous_fiber_sign). The arithmetic overlap estimate and change of coordinates are outstanding. [orbit_distance_alternative](../CircleDistanceBounds.lean).
 - [(85)](manuscript.tex#L5846) Unit-circle quotient cardinality bound proved. The low-rank extraction and conclusion remain outstanding. [quotient_chord_bound](../CircleDistanceBounds.lean).
 - [(86)](manuscript.tex#L5888) The averaged exceptional-bisector estimate and the pinned conclusion are outstanding.
+
 

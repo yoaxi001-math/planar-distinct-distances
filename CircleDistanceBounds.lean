@@ -295,6 +295,42 @@ private theorem related_symm {G : AngleGroup} {p q : ℂ} :
   · exact Or.inr ⟨z, hz, by
       simp [map_mul, mul_assoc, mul_comm (conj z) z, unit_mul_conj (G.unit_mem hz)]⟩
 
+/-- Each of the four cross-variable cancellations in the unit equation for (84)
+puts the two pins in related orbits. -/
+theorem related_of_cross_cancellation (G : AngleGroup) {p q u v : ℂ}
+    (hu : u ∈ G.angles) (hv : v ∈ G.angles)
+    (h : conj p*u = conj q*v ∨ conj p*u = q*conj v ∨
+         p*conj u = conj q*v ∨ p*conj u = q*conj v) : related G p q := by
+  have hv1 := unit_mul_conj (G.unit_mem hv)
+  have direct (e : p*conj u = q*conj v) : turn G p q := by
+    refine ⟨conj u*v, G.mul_mem (G.conj_mem hu) hv, ?_⟩
+    linear_combination -v*e - q*hv1
+  have reflected (e : conj p*u = q*conj v) : turn G (conj p) q := by
+    refine ⟨u*v, G.mul_mem hu hv, ?_⟩
+    linear_combination -v*e - q*hv1
+  rcases h with h|h|h|h
+  · exact Or.inl (direct (by simpa using congrArg (fun z : ℂ => conj z) h))
+  · exact Or.inr (reflected h)
+  · exact Or.inr (reflected (by simpa using congrArg (fun z : ℂ => conj z) h))
+  · exact Or.inl (direct h)
+
+/-- The normalized monomials for a homogeneous collision determine (u,v)
+up to simultaneous negation; hence there are at most two preimages. -/
+theorem homogeneous_fiber_sign {u v x y : ℂ} (hu : u ≠ 0)
+    (hs : u^2 = x^2) (hp : u*v = x*y) :
+    (x = u ∧ y = v) ∨ (x = -u ∧ y = -v) := by
+  have h : (x-u)*(x+u) = 0 := by linear_combination -hs
+  rcases mul_eq_zero.mp h with h|h
+  · have he := sub_eq_zero.mp h
+    subst x
+    exact Or.inl ⟨rfl, (mul_left_cancel₀ hu hp).symm⟩
+  · have he : x = -u := by linear_combination h
+    subst x
+    have eqn : u*(y+v) = 0 := by linear_combination hp
+    exact Or.inr ⟨rfl, eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp eqn).resolve_left hu)⟩
+
+#print axioms related_of_cross_cancellation
+#print axioms homogeneous_fiber_sign
 local instance turnDecidable (G : AngleGroup) (p : ℂ) : DecidablePred (turn G p) :=
   fun _ => Classical.propDecidable _
 
@@ -404,5 +440,6 @@ theorem quotient_chord_bound (A : Finset ℂ) (hA : ∀ u ∈ A, unitCircle u) :
 
 end
 end CircleDistanceBounds
+
 
 
