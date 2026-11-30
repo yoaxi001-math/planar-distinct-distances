@@ -321,7 +321,75 @@ theorem grid_direction_count (n : ℕ) (d : Option ℝ) :
     by change ((n-i : ℕ) : ℝ) = n-p.2; rw [Nat.cast_sub bound,he]⟩,hx⟩
 
 #print axioms grid_direction_count
+/-- Reduced positive integer vectors are unique representatives of a slope. -/
+theorem primitive_slope_injective {a b c d : ℕ} (ha : 0 < a) (hc : 0 < c)
+    (hab : a.Coprime b) (hcd : c.Coprime d)
+    (h : slope a b = slope c d) : a = c ∧ b = d := by
+  have ar : (a : ℝ) ≠ 0 := by positivity
+  have cr : (c : ℝ) ≠ 0 := by positivity
+  simp [slope, ar, cr, div_eq_div_iff ar cr] at h
+  have e : b*c = d*a := by exact_mod_cast h
+  have ac : a ∣ c := hab.dvd_of_dvd_mul_left (e ▸ dvd_mul_left a d)
+  have ca : c ∣ a := hcd.dvd_of_dvd_mul_left (e.symm ▸ dvd_mul_left c b)
+  have eq := Nat.dvd_antisymm ac ca
+  subst c
+  exact ⟨rfl,Nat.eq_of_mul_eq_mul_right ha e⟩
+
+/-- On the closed grid [0,n]^2 use starts in [0,s)^2 and steps
+k(a,b), 1 ≤ k ≤ K. All K s² resulting ordered segments are distinct. -/
+theorem grid_segment_lower (n s K a b : ℕ) (ha : 0 < a)
+    (fits : s + K * max a b ≤ n+1) :
+    let axis := (Finset.range (n+1)).image (fun i : ℕ => (i : ℝ))
+    K*s^2 ≤ directionCount (axis ×ˢ axis) (slope a b) := by
+  classical
+  intro axis
+  let starts := Finset.range s ×ˢ Finset.range s
+  let choices := Finset.Icc 1 K ×ˢ starts
+  let seg (p : ℕ × ℕ × ℕ) : Point × Point :=
+    (((p.2.1 : ℕ) , (p.2.2 : ℕ)), ((p.2.1+p.1*a : ℕ), (p.2.2+p.1*b : ℕ)))
+  have bound := Finset.card_le_card_of_injOn (s := choices)
+    (t := ((axis ×ˢ axis).offDiag.filter (fun p => segmentSlope p = slope a b))) seg
+  have count : choices.card = K*s^2 := by simp [choices, starts,sq]
+  rw [← count]
+  apply bound
+  · intro p hp
+    obtain ⟨⟨hk,hK⟩,hi,hj⟩ : (1 ≤ p.1 ∧ p.1 ≤ K) ∧ p.2.1 < s ∧ p.2.2 < s := by
+      simpa [choices,starts] using hp
+    have am := Nat.mul_le_mul hK (le_max_left a b)
+    have bm := Nat.mul_le_mul hK (le_max_right a b)
+    have mem (u : ℕ) (hu : u < n+1) : (u : ℝ) ∈ axis :=
+      Finset.mem_image.mpr ⟨u,Finset.mem_range.mpr hu,rfl⟩
+    apply Finset.mem_filter.mpr
+    constructor
+    · apply Finset.mem_offDiag.mpr
+      refine ⟨Finset.mem_product.mpr ⟨mem _ (by omega),mem _ (by omega)⟩,
+        Finset.mem_product.mpr ⟨mem _ (by omega),mem _ (by omega)⟩, ?_⟩
+      intro e
+      have ee := congrArg Prod.fst e
+      change (p.2.1 : ℝ) = ((p.2.1+p.1*a : ℕ) : ℝ) at ee
+      have nz := Nat.mul_pos hk ha
+      have impossible : p.2.1 = p.2.1+p.1*a := by exact_mod_cast ee
+      omega
+    · have k : (p.1 : ℝ) ≠ 0 := by positivity
+      have u : (a : ℝ) ≠ 0 := by positivity
+      simp [segmentSlope,seg,slope,k,u, mul_div_mul_left _ _ k]
+  · intro p _ q _ e
+    have start := congrArg Prod.fst e
+    have finish := congrArg (fun t : Point × Point => t.2.1) e
+    have hi : (p.2.1 : ℝ) = (q.2.1 : ℝ) := congrArg Prod.fst start
+    have hj : (p.2.2 : ℝ) = (q.2.2 : ℝ) := congrArg Prod.snd start
+    change ((p.2.1+p.1*a : ℕ) : ℝ) = ((q.2.1+q.1*a : ℕ) : ℝ) at finish
+    have i : p.2.1 = q.2.1 := by exact_mod_cast hi
+    have j : p.2.2 = q.2.2 := by exact_mod_cast hj
+    have z : p.2.1+p.1*a = q.2.1+q.1*a := by exact_mod_cast finish
+    rw [i] at z
+    exact Prod.ext (Nat.eq_of_mul_eq_mul_right ha (Nat.add_left_cancel z)) (Prod.ext i j)
+
+#print axioms grid_segment_lower
+#print axioms primitive_slope_injective
 end PlanarIdentities
+
+
 
 
 

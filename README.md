@@ -47,3 +47,5 @@ For (71), PlanarIdentities.projection_energy proves the exact collision count as
 Equation (71) now includes the exact direction-grouped identity, the square grid’s quarter-turn symmetry, and an explicit reciprocal-square sieve bound. 公式（71）的方向分组等式、方格垂直方向的计数对称性及筛法中的倒数平方和上界均已验证。
 
 For (71), ChordRadii.primitive_shell_count gives at least 2Q²/9 positive primitive vectors with Q < max(x,y) ≤ 2Q. 每个上述尺度区间的互素向量数下界已通过 Lean 验证。
+
+For (71), Lean proves uniqueness of primitive positive slope representatives and a constructive lower bound on the number of grid segments per direction. 互素斜率的唯一性和方格中每个方向的线段数下界已验证。

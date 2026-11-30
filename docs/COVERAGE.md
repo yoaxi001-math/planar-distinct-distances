@@ -242,7 +242,7 @@ Each entry refers to the numbered display and its surrounding mathematical claim
 - [(68)](manuscript.tex#L4927) Manuscript only.
 - [(69)](manuscript.tex#L4961) Manuscript only.
 - [(70)](manuscript.tex#L4982) Manuscript only.
-- [(71)](manuscript.tex#L5018) Exact direction-grouped identity proved for all finite planar sets (projection_energy_by_direction). Equal perpendicular multiplicities on the square grid (grid_direction_count) and the reciprocal-square sieve constant (reciprocal_square_sieve) are checked. The positive coprime vectors in each dyadic shell satisfy the explicit lower bound 2Q²/9 (primitive_shell_count). Segment multiplicities and the logarithmic sum remain outstanding. [projection_collision](../PlanarIdentities.lean).
+- [(71)](manuscript.tex#L5018) Exact direction-grouped identity proved for all finite planar sets (projection_energy_by_direction). Equal perpendicular multiplicities on the square grid (grid_direction_count) and the reciprocal-square sieve constant (reciprocal_square_sieve) are checked. The positive coprime vectors in each dyadic shell satisfy the explicit lower bound 2Q²/9 (primitive_shell_count). Distinct positive primitive vectors have distinct slopes (primitive_slope_injective). For each direction a constructive segment multiplicity lower bound holds (grid_segment_lower). An upper bound and the dyadic summation remain outstanding. [projection_collision](../PlanarIdentities.lean).
 - [(72)](manuscript.tex#L5056) Manuscript only.
 - [(73)](manuscript.tex#L5097) Manuscript only.
 - [(74)](manuscript.tex#L5112) Manuscript only.
@@ -273,6 +273,7 @@ Each entry refers to the numbered display and its surrounding mathematical claim
 - [(84)](manuscript.tex#L5780) Conditional counting and representative selection proved. The four cross-variable cancellations imply orbit equivalence (related_of_cross_cancellation). Homogeneous monomial data determine both variables up to a common sign (homogeneous_fiber_sign). The arithmetic overlap estimate and change of coordinates are outstanding. [orbit_distance_alternative](../CircleDistanceBounds.lean).
 - [(85)](manuscript.tex#L5846) Unit-circle quotient cardinality bound proved. The low-rank extraction and conclusion remain outstanding. [quotient_chord_bound](../CircleDistanceBounds.lean).
 - [(86)](manuscript.tex#L5888) The averaged exceptional-bisector estimate and the pinned conclusion are outstanding.
+
 
 
 
