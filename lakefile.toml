@@ -9,5 +9,6 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "PlanarIdentities"
-roots = ["PlanarIdentities", "CircleDistanceBounds", "ChordRadii"]
+roots = ["PlanarIdentities", "CircleDistanceBounds", "ChordRadii", "DistanceProgressions"]
+
 

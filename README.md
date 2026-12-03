@@ -49,3 +49,5 @@ Equation (71) now includes the exact direction-grouped identity, the square grid
 For (71), ChordRadii.primitive_shell_count gives at least 2Q²/9 positive primitive vectors with Q < max(x,y) ≤ 2Q. 每个上述尺度区间的互素向量数下界已通过 Lean 验证。
 
 For (71), Lean proves uniqueness of primitive positive slope representatives and a constructive lower bound on the number of grid segments per direction. 互素斜率的唯一性和方格中每个方向的线段数下界已验证。
+
+[DistanceProgressions](DistanceProgressions.lean) proves the residue matrix rank bound used in (58) over every field. 公式（58）的剩余类矩阵秩下界已验证，整数性和距离下界仍为书面推导。
