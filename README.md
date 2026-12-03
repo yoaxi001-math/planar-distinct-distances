@@ -51,3 +51,5 @@ For (71), ChordRadii.primitive_shell_count gives at least 2Q²/9 positive primit
 For (71), Lean proves uniqueness of primitive positive slope representatives and a constructive lower bound on the number of grid segments per direction. 互素斜率的唯一性和方格中每个方向的线段数下界已验证。
 
 [DistanceProgressions](DistanceProgressions.lean) proves the residue matrix rank bound used in (58) over every field. 公式（58）的剩余类矩阵秩下界已验证，整数性和距离下界仍为书面推导。
+
+For (58), Lean also verifies rank at most four and vanishing of every five-by-five minor of a scaled planar squared-distance matrix. 平面平方距离矩阵的秩上界与全部五阶子式消失已验证。
