@@ -55,3 +55,5 @@ For (71), Lean proves uniqueness of primitive positive slope representatives and
 For (58), Lean also verifies rank at most four and vanishing of every five-by-five minor of a scaled planar squared-distance matrix. 平面平方距离矩阵的秩上界与全部五阶子式消失已验证。
 
 For (43), Lean checks reconstruction from three noncollinear anchors and gives an exact test for realizable squared-distance triples. 三个不共线锚点的距离重建与可实现性判据已验证，有限秩计数仍待验证。
+
+For (43), two_anchor_monomial excludes nonconstant monomial squared-distance curves on the entire positive parameter axis already for two distinct anchors. 两个不同锚点已足以排除定义在全部正参数上的非常数单项式距离曲线。

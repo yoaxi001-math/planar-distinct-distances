@@ -1,4 +1,4 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
 
 namespace PlanarIdentities
@@ -440,7 +440,79 @@ theorem reconstruct_shift (a b c : Point) (r s t k : ℝ) :
 
 #print axioms three_radius_image
 #print axioms reconstruct_shift
+private theorem sqDist_triangle_bound (x a b : Point) :
+    sqDist x a ≤ 2*(sqDist x b + sqDist b a) := by
+  unfold sqDist
+  nlinarith [sq_nonneg (x.1-2*b.1+a.1),sq_nonneg (x.2-2*b.2+a.2)]
+
+/-- If squared distances from two distinct anchors at paired endpoints have
+fixed products, the first squared distance is uniformly bounded. -/
+theorem paired_radius_bound (a b : Point) (h : 0 < sqDist b a) (A B : ℝ) :
+    ∃ M : ℝ, ∀ x y : Point,
+      sqDist x a * sqDist y a = A → sqDist x b * sqDist y b = B →
+      sqDist x a ≤ M := by
+  let D := sqDist b a
+  let L := (|A|+|B|+1)*8/D
+  have hL : 0 < L := by dsimp [L,D]; positivity
+  refine ⟨2*(L+D)+L, ?_⟩
+  intro x y hA hB
+  by_contra! big
+  have t := sqDist_triangle_bound x a b
+  change sqDist x a ≤ 2*(sqDist x b+D) at t
+  change 0 < D at h
+  have xa : L < sqDist x a := by linarith
+  have xb : L < sqDist x b := by linarith
+  have prodL : L*D = (|A|+|B|+1)*8 := by dsimp [L]; field_simp
+  have small (r z C : ℝ) (hr : L < r) (hp : r*z = C) (hb : C < L*D/8) :
+      z < D/8 := by
+    by_contra! large
+    nlinarith [mul_nonneg (sub_nonneg.mpr hr.le) h.le,
+      mul_nonneg (show 0 ≤ r by linarith) (sub_nonneg.mpr large)]
+  have ya := small _ _ _ xa hA (by rw [prodL]; nlinarith [le_abs_self A,abs_nonneg B])
+  have yb := small _ _ _ xb hB (by rw [prodL]; nlinarith [le_abs_self B,abs_nonneg A])
+  have sep := sqDist_triangle_bound b a y
+  have symm (p q : Point) : sqDist p q = sqDist q p := by unfold sqDist; ring
+  rw [symm b y] at sep
+  change D ≤ _ at sep
+  linarith
+
+/-- Already two distinct anchors rule out a nonconstant full positive
+monomial curve. The reciprocal parameter pairs the two endpoints. -/
+theorem two_anchor_monomial (a b : Point) (h : 0 < sqDist b a)
+    (A B u v : ℝ) (hA : 0 < A) (hB : 0 < B)
+    (curve : ∀ t : ℝ, 0 < t → ∃ x : Point,
+      sqDist x a = A*t^u ∧ sqDist x b = B*t^v) : u = 0 ∧ v = 0 := by
+  have bounded (a b : Point) (h : 0 < sqDist b a) (A B u v : ℝ) (ha : 0 < A)
+      (path : ∀ t : ℝ, 0 < t → ∃ x : Point,
+        sqDist x a = A*t^u ∧ sqDist x b = B*t^v) : u = 0 := by
+    obtain ⟨M, bound⟩ := paired_radius_bound a b h (A*A) (B*B)
+    by_contra nz
+    let T := (|M|+1)/A
+    have ht : 0 < T := by dsimp [T]; positivity
+    let t := T^(u⁻¹)
+    have pos : 0 < t := Real.rpow_pos_of_pos ht _
+    obtain ⟨x,hx,kx⟩ := path t pos
+    obtain ⟨y,hy,ky⟩ := path t⁻¹ (inv_pos.mpr pos)
+    have prod (C e : ℝ) : C*t^e*(C*(t⁻¹)^e) = C*C := by
+      rw [Real.inv_rpow pos.le]
+      field_simp [ne_of_gt (Real.rpow_pos_of_pos pos e)]
+      ring
+    have bad := bound x y (by rw [hx,hy]; exact prod A u) (by rw [kx,ky]; exact prod B v)
+    rw [hx,show t^u = T by simp [t,← Real.rpow_mul ht.le,nz]] at bad
+    dsimp [T] at bad
+    field_simp at bad
+    linarith [le_abs_self M]
+  refine ⟨bounded a b h A B u v hA curve, bounded b a ?_ B A v u hB ?_⟩
+  · have eq : sqDist a b = sqDist b a := by unfold sqDist; ring
+    rwa [eq]
+  · intro t ht
+    obtain ⟨x,hx,kx⟩ := curve t ht
+    exact ⟨x,kx,hx⟩
+
+#print axioms two_anchor_monomial
 end PlanarIdentities
+
+
 
 
 
