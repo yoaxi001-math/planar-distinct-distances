@@ -53,3 +53,5 @@ For (71), Lean proves uniqueness of primitive positive slope representatives and
 [DistanceProgressions](DistanceProgressions.lean) proves the residue matrix rank bound used in (58) over every field. 公式（58）的剩余类矩阵秩下界已验证，整数性和距离下界仍为书面推导。
 
 For (58), Lean also verifies rank at most four and vanishing of every five-by-five minor of a scaled planar squared-distance matrix. 平面平方距离矩阵的秩上界与全部五阶子式消失已验证。
+
+For (43), Lean checks reconstruction from three noncollinear anchors and gives an exact test for realizable squared-distance triples. 三个不共线锚点的距离重建与可实现性判据已验证，有限秩计数仍待验证。

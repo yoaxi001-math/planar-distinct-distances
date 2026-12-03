@@ -387,7 +387,61 @@ theorem grid_segment_lower (n s K a b : ℕ) (ha : 0 < a)
 
 #print axioms grid_segment_lower
 #print axioms primitive_slope_injective
+/-- Signed double area of the triangle of anchors in (43). -/
+def anchorDet (a b c : Point) :=
+  (b.1-a.1)*(c.2-a.2)-(b.2-a.2)*(c.1-a.1)
+
+private def rhs (a b : Point) (r s : ℝ) :=
+  sqDist b a + r - s
+
+/-- Cramer's rule applied to the two differences of squared distances. -/
+noncomputable def reconstruct (a b c : Point) (r s t : ℝ) : Point :=
+  (a.1 + (rhs a b r s*(c.2-a.2)-rhs a c r t*(b.2-a.2))/(2*anchorDet a b c),
+   a.2 + ((b.1-a.1)*rhs a c r t-(c.1-a.1)*rhs a b r s)/(2*anchorDet a b c))
+
+theorem reconstruct_actual (a b c x : Point) (h : anchorDet a b c ≠ 0) :
+    reconstruct a b c (sqDist x a) (sqDist x b) (sqDist x c) = x := by
+  apply Prod.ext <;> simp only [reconstruct,rhs,sqDist] <;>
+    field_simp [h] <;> unfold anchorDet <;> ring
+
+private theorem reconstruction_differences (a b c : Point) (r s t : ℝ)
+    (h : anchorDet a b c ≠ 0) :
+    let x := reconstruct a b c r s t
+    sqDist x a - sqDist x b = r-s ∧ sqDist x a - sqDist x c = r-t := by
+  intro x
+  have diff (z : Point) : sqDist x a - sqDist x z =
+      2*((x.1-a.1)*(z.1-a.1)+(x.2-a.2)*(z.2-a.2))-sqDist z a := by
+    unfold sqDist
+    ring
+  rw [diff b,diff c]
+  constructor <;> simp only [x,reconstruct,add_sub_cancel_left,rhs] <;>
+    field_simp [h] <;> unfold anchorDet <;> ring
+
+/-- One scalar equation characterizes all realizable triples, including
+zero squared distances. Its solution point is unique. -/
+theorem three_radius_image (a b c : Point) (r s t : ℝ) (h : anchorDet a b c ≠ 0) :
+    (∃! x : Point, sqDist x a = r ∧ sqDist x b = s ∧ sqDist x c = t) ↔
+    sqDist (reconstruct a b c r s t) a = r := by
+  constructor
+  · rintro ⟨x,⟨ha,hb,hc⟩,_⟩
+    rw [← ha,← hb,← hc,reconstruct_actual a b c x h]
+  · intro ha
+    obtain ⟨hb,hc⟩ := reconstruction_differences a b c r s t h
+    refine ⟨_,⟨ha,by linarith,by linarith⟩,?_⟩
+    rintro y ⟨hy,hz,hw⟩
+    rw [← hy,← hz,← hw,reconstruct_actual a b c y h]
+
+theorem reconstruct_shift (a b c : Point) (r s t k : ℝ) :
+    reconstruct a b c (r+k) (s+k) (t+k) = reconstruct a b c r s t := by
+  have e (z : Point) (w : ℝ) : rhs a z (r+k) (w+k) = rhs a z r w := by
+    unfold rhs
+    ring
+  simp only [reconstruct,e]
+
+#print axioms three_radius_image
+#print axioms reconstruct_shift
 end PlanarIdentities
+
 
 
 
