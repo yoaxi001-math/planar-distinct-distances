@@ -174,7 +174,7 @@ Each entry refers to the numbered display and its surrounding mathematical claim
 
 [Manuscript section](manuscript.tex#L3345)
 
-- [(43)](manuscript.tex#L3355) The exact three-radius image, unique reconstruction and common-shift invariance are verified in [PlanarIdentities](../PlanarIdentities.lean). The full positive monomial-curve exclusion follows already for any two distinct anchors (two_anchor_monomial). The finite-rank counting argument remains outstanding.
+- [(43)](manuscript.tex#L3355) The exact three-radius image, unique reconstruction and common-shift invariance are verified in [PlanarIdentities](../PlanarIdentities.lean). The full positive monomial-curve exclusion follows already for any two distinct anchors (two_anchor_monomial). For a realizable block zero locus, block_ratio_endpoint_unique proves endpoint uniqueness from equal within-block log ratios. Instantiation with the expanded polynomial, minimal-block extraction and finite-rank counting remain outstanding.
 - [(44)](manuscript.tex#L3436) Manuscript only.
 - [(45)](manuscript.tex#L3501) Manuscript only.
 - [(46)](manuscript.tex#L3537) Manuscript only.
@@ -273,6 +273,7 @@ Each entry refers to the numbered display and its surrounding mathematical claim
 - [(84)](manuscript.tex#L5780) Conditional counting and representative selection proved. The four cross-variable cancellations imply orbit equivalence (related_of_cross_cancellation). Homogeneous monomial data determine both variables up to a common sign (homogeneous_fiber_sign). The arithmetic overlap estimate and change of coordinates are outstanding. [orbit_distance_alternative](../CircleDistanceBounds.lean).
 - [(85)](manuscript.tex#L5846) Unit-circle quotient cardinality bound proved. The low-rank extraction and conclusion remain outstanding. [quotient_chord_bound](../CircleDistanceBounds.lean).
 - [(86)](manuscript.tex#L5888) The averaged exceptional-bisector estimate and the pinned conclusion are outstanding.
+
 
 
 

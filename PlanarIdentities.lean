@@ -510,7 +510,64 @@ theorem two_anchor_monomial (a b : Point) (h : 0 < sqDist b a)
     exact ⟨x,kx,hx⟩
 
 #print axioms two_anchor_monomial
+/-- On a log-linear path a block whose terms have the same logarithmic
+increment stays zero for all positive parameters. -/
+theorem zero_block_path {ι : Type*} (block : Finset ι) (coeff weight : ι → ℝ)
+    (d : ℝ) (same : ∀ j ∈ block, weight j = d)
+    (vanish : ∑ j ∈ block, coeff j = 0) (t : ℝ) :
+    ∑ j ∈ block, coeff j*t^(weight j) = 0 := by
+  calc
+    _ = ∑ j ∈ block, coeff j*t^d := Finset.sum_congr rfl (fun j hj => by rw [same j hj])
+    _ = _ := by rw [← Finset.sum_mul,vanish,zero_mul]
+
+/-- A system of vanishing exponential sums in log-radius coordinates
+with realizable zero locus has at most one endpoint per block-ratio tuple.
+Equal within-block log ratios mean each exponent changes by a block constant. -/
+theorem block_ratio_endpoint_unique {ι κ : Type*} (blocks : Finset κ)
+    (terms : κ → Finset ι) (coef : ι → ℝ) (exponent : ι → (Fin 3 → ℝ) →ₗ[ℝ] ℝ)
+    (a b c : Point) (det : anchorDet a b c ≠ 0)
+    (hab : 0 < sqDist b a) (hac : 0 < sqDist c a)
+    (realize : ∀ z : Fin 3 → ℝ,
+      (∀ k ∈ blocks, ∑ j ∈ terms k, coef j*Real.exp (exponent j z) = 0) →
+      ∃ p : Point, sqDist p a = Real.exp (z 0) ∧ sqDist p b = Real.exp (z 1) ∧
+        sqDist p c = Real.exp (z 2))
+    (z w : Fin 3 → ℝ) (p q : Point)
+    (hp : sqDist p a = Real.exp (z 0) ∧ sqDist p b = Real.exp (z 1) ∧ sqDist p c = Real.exp (z 2))
+    (hq : sqDist q a = Real.exp (w 0) ∧ sqDist q b = Real.exp (w 1) ∧ sqDist q c = Real.exp (w 2))
+    (vanish : ∀ k ∈ blocks, ∑ j ∈ terms k, coef j*Real.exp (exponent j z) = 0)
+    (ratios : ∀ k ∈ blocks, ∃ d : ℝ, ∀ j ∈ terms k, exponent j (w-z) = d) : p = q := by
+  have path (t : ℝ) (ht : 0 < t) := realize (z + Real.log t • (w-z)) (by
+    intro k hk
+    obtain ⟨d,hd⟩ := ratios k hk
+    have e := zero_block_path (terms k) (fun j => coef j*Real.exp (exponent j z))
+      (fun j => exponent j (w-z)) d hd (vanish k hk) t
+    simpa only [map_add,map_smul,smul_eq_mul,Real.exp_add, Real.rpow_def_of_pos ht,
+      mul_assoc] using e)
+  have coords (t : ℝ) (ht : 0 < t) := path t ht
+  simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul,Real.exp_add] at coords
+  have ab := two_anchor_monomial a b hab _ _ ((w-z) 0) ((w-z) 1)
+    (Real.exp_pos (z 0)) (Real.exp_pos (z 1)) (by
+      intro t ht
+      obtain ⟨x,h₀,h₁,_⟩ := coords t ht
+      exact ⟨x, by simpa [Real.rpow_def_of_pos ht] using h₀, by simpa [Real.rpow_def_of_pos ht] using h₁⟩)
+  have ac := two_anchor_monomial a c hac _ _ ((w-z) 0) ((w-z) 2)
+    (Real.exp_pos (z 0)) (Real.exp_pos (z 2)) (by
+      intro t ht
+      obtain ⟨x,h₀,_,h₂⟩ := coords t ht
+      exact ⟨x, by simpa [Real.rpow_def_of_pos ht] using h₀, by simpa [Real.rpow_def_of_pos ht] using h₂⟩)
+  have eq : w = z := by
+    funext i
+    fin_cases i
+    · exact sub_eq_zero.mp ab.1
+    · exact sub_eq_zero.mp ab.2
+    · exact sub_eq_zero.mp ac.2
+  subst w
+  rw [← reconstruct_actual a b c p det, hp.1,hp.2.1,hp.2.2,
+    ← hq.1,← hq.2.1,← hq.2.2,reconstruct_actual a b c q det]
+
+#print axioms block_ratio_endpoint_unique
 end PlanarIdentities
+
 
 
 

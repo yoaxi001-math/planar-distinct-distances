@@ -57,3 +57,5 @@ For (58), Lean also verifies rank at most four and vanishing of every five-by-fi
 For (43), Lean checks reconstruction from three noncollinear anchors and gives an exact test for realizable squared-distance triples. 三个不共线锚点的距离重建与可实现性判据已验证，有限秩计数仍待验证。
 
 For (43), two_anchor_monomial excludes nonconstant monomial squared-distance curves on the entire positive parameter axis already for two distinct anchors. 两个不同锚点已足以排除定义在全部正参数上的非常数单项式距离曲线。
+
+For (43), equal within-block log ratios force endpoint uniqueness when the joint zeros of the blocks are realizable radius triples. 在各组同时为零即可实现距离三元组的假设下，组内对数比值唯一确定端点。
